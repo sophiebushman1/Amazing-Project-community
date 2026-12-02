@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: #faf9f5;
+  color: #111;
+}
+
+header {
+  background: #0a3255;
+  color: white;
+  padding: 1.5rem;
+}
+
+header h1 { margin: 0; }
+header p { margin: 0.25rem 0 0; opacity: 0.8; }
+
+main { padding: 1.5rem; max-width: 640px; margin: 0 auto; }
+
+.empty { color: #888; }
