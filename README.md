@@ -16,7 +16,7 @@ Community project for my Amazing Project assignment.
 ## Running it
 
 ```bash
-git clone https://github.com/SophiaTaylor7/Amazing-Project-community.git
+git clone https://github.com/sophiebushman1/Amazing-Project-community.git
 cd Amazing-Project-community
 npm install
 npm run dev
@@ -31,6 +31,6 @@ See [TIME_LOG.md](./TIME_LOG.md).
 ## About me
 
 Sophia Taylor  
-[LinkedIn](https://www.linkedin.com/in/sophia-taylor-a0823736b/) · [GitHub](https://github.com/SophiaTaylor7)
+[LinkedIn](https://www.linkedin.com/in/sophia-taylor-a0823736b/) · [GitHub](https://github.com/sophiebushman1)
 
 Built with help from Claude. Not affiliated with The Church of Jesus Christ of Latter-day Saints.
