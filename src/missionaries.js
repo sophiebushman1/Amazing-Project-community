@@ -48,3 +48,43 @@ export function daysUntil(date, now = new Date()) {
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.round((date - today) / (1000 * 60 * 60 * 24));
 }
+
+export function fullName(missionary) {
+  return `${missionary.title} ${missionary.firstName} ${missionary.lastName}`;
+}
+
+// How far through the mission they are, from the MTC date to coming home (0 to 100)
+export function getProgress(missionary, now = new Date()) {
+  const start = parseDate(missionary.mtcDate);
+  const end = getReturnDate(missionary);
+  if (!start || !end || now <= start) return 0;
+  if (now >= end) return 100;
+  return Math.round(((now - start) / (end - start)) * 100);
+}
+
+// The steps of a mission, each marked done, current or upcoming
+export function getTimeline(missionary, now = new Date()) {
+  const mtc = parseDate(missionary.mtcDate);
+  const home = getReturnDate(missionary);
+  const reportedToMtc = now >= mtc;
+  const isHome = now >= home;
+
+  return [
+    { title: 'Called', detail: `Called to the ${missionary.mission}`, state: 'done' },
+    {
+      title: 'MTC',
+      detail: `${reportedToMtc ? 'Reported' : 'Reports'} ${formatDate(mtc)}`,
+      state: reportedToMtc ? 'done' : 'current',
+    },
+    {
+      title: 'In the field',
+      detail: `${missionary.months}-month mission`,
+      state: isHome ? 'done' : reportedToMtc ? 'current' : 'upcoming',
+    },
+    {
+      title: 'Home',
+      detail: `${isHome ? 'Came' : 'Comes'} home ${formatDate(home)}`,
+      state: isHome ? 'done' : 'upcoming',
+    },
+  ];
+}

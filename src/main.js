@@ -6,14 +6,18 @@ import {
   formatDate,
   getNextMilestone,
   daysUntil,
+  fullName,
+  getProgress,
+  getTimeline,
 } from './missionaries.js';
 
 const app = document.querySelector('#app');
+const modal = document.querySelector('#missionary-modal');
 let missionaries = loadMissionaries();
 
 function showHome() {
   const cards = missionaries.map((m) => `
-      <article class="card" title="Home ${formatDate(getReturnDate(m))}">
+      <article class="card" data-id="${m.id}" tabindex="0" title="Home ${formatDate(getReturnDate(m))}">
         <p class="card-mission">${escapeHtml(m.mission)}</p>
         <h2 class="card-name">${escapeHtml(shortName(m))}</h2>
         <div class="countdown" data-id="${m.id}">${countdownHtml(m)}</div>
@@ -34,7 +38,51 @@ function showHome() {
     </div>`;
 
   document.querySelector('#add-button').addEventListener('click', showAddForm);
+
+  document.querySelectorAll('article.card').forEach((card) => {
+    card.addEventListener('click', () => openModal(card.dataset.id));
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') openModal(card.dataset.id);
+    });
+  });
 }
+
+function openModal(id) {
+  const missionary = missionaries.find((m) => m.id === id);
+  if (!missionary) return;
+
+  const progress = getProgress(missionary);
+  const next = getNextMilestone(missionary);
+  const steps = getTimeline(missionary).map((step) => `
+      <li class="step ${step.state}">
+        <span class="dot"></span>
+        <div>
+          <h4>${step.title}</h4>
+          <p>${escapeHtml(step.detail)}</p>
+        </div>
+      </li>`).join('');
+
+  modal.innerHTML = `
+    <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
+    <p class="modal-mission">${escapeHtml(missionary.mission)}</p>
+    <h2 class="modal-name">${escapeHtml(fullName(missionary))}</h2>
+
+    <div class="progress">
+      <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
+      <p>${progress}% complete${next ? ` · ${daysUntil(next.date)} days until ${next.label}` : ''}</p>
+    </div>
+
+    <h3 class="modal-section">Timeline</h3>
+    <ol class="timeline">${steps}</ol>`;
+
+  document.querySelector('#close-modal').addEventListener('click', () => modal.close());
+  modal.showModal();
+}
+
+// Clicking the dark area around the modal closes it
+modal.addEventListener('click', (event) => {
+  if (event.target === modal) modal.close();
+});
 
 function showAddForm() {
   app.innerHTML = `
