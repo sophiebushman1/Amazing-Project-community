@@ -4,6 +4,8 @@ Follow a missionary's countdown, mission timeline and mission details, all in on
 
 Community project for my Amazing Project assignment.
 
+**Try it:** https://sophiebushman1.github.io/Amazing-Project-community/
+
 ## Demo
 
 <!-- TODO: replace VIDEO_ID once the video is up -->
