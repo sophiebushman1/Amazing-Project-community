@@ -10,6 +10,7 @@ import {
   getProgress,
   getTimeline,
 } from './missionaries.js';
+import { missions, mtcs, findRegion } from './missions.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#missionary-modal');
@@ -73,10 +74,29 @@ function openModal(id) {
     </div>
 
     <h3 class="modal-section">Timeline</h3>
-    <ol class="timeline">${steps}</ol>`;
+    <ol class="timeline">${steps}</ol>
+
+    <h3 class="modal-section">Mission details</h3>
+    <dl class="details">${detailsHtml(missionary)}</dl>`;
 
   document.querySelector('#close-modal').addEventListener('click', () => modal.close());
   modal.showModal();
+}
+
+// Only shows the rows that were filled in
+function detailsHtml(missionary) {
+  const rows = [
+    ['Mission', missionary.mission],
+    ['Area', findRegion(missionary.mission)],
+    ['Length', `${missionary.months} months`],
+    ['Language', missionary.language],
+    ['MTC', missionary.mtc],
+    ['Mailing address', missionary.address],
+  ];
+  return rows
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<div><dt>${label}</dt><dd>${escapeHtml(value)}</dd></div>`)
+    .join('');
 }
 
 // Clicking the dark area around the modal closes it
@@ -108,8 +128,11 @@ function showAddForm() {
       </div>
 
       <label class="field">Mission
-        <input name="mission" placeholder="Brazil São Paulo North Mission" required />
+        <input name="mission" list="mission-list" placeholder="Start typing, like Brazil" required />
       </label>
+      <datalist id="mission-list">
+        ${missions.map((m) => `<option value="${m.name}"></option>`).join('')}
+      </datalist>
 
       <label class="field">MTC report date
         <input type="date" name="mtcDate" required />
@@ -122,6 +145,24 @@ function showAddForm() {
           <label><input type="radio" name="months" value="24" /> 24 months</label>
         </div>
       </fieldset>
+
+      <h3 class="form-section">Mission details <span>(optional)</span></h3>
+
+      <div class="field-row">
+        <label class="field">Language
+          <input name="language" placeholder="Portuguese" />
+        </label>
+        <label class="field">MTC
+          <input name="mtc" list="mtc-list" placeholder="Provo, Utah" />
+        </label>
+      </div>
+      <datalist id="mtc-list">
+        ${mtcs.map((name) => `<option value="${name}"></option>`).join('')}
+      </datalist>
+
+      <label class="field">Mailing address
+        <textarea name="address" rows="3" placeholder="Where to send letters and packages"></textarea>
+      </label>
 
       <p class="return-preview" id="return-preview">Pick a date and length to see when they come home.</p>
 
