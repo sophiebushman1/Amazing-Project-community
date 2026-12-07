@@ -6,6 +6,7 @@
 | 2026-12-01 | `3dc99e7` | home page, add missionary form + live countdown | 3 h    | 3.5 h  |
 | 2026-12-03 | `8b0cf45` | put it on github pages                        | 0.5 h  | 4 h    |
 | 2026-12-03 | `c5cc970` | timeline modal with progress bar              | 2 h    | 6 h    |
-| 2026-12-03 |           | mission details: picker, language, mtc, address | 1.5 h  | 7.5 h  |
+| 2026-12-03 | `2404248` | mission details: picker, language, mtc, address | 1.5 h  | 7.5 h  |
+| 2026-12-04 |           | share link + follow                           | 2 h    | 9.5 h  |
 
-**Total:** 7.5 hours (goal: 20)
+**Total:** 9.5 hours (goal: 20)

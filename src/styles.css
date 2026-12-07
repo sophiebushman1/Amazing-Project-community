@@ -299,3 +299,22 @@ dialog::backdrop { background: rgba(10, 50, 85, 0.45); }
 .details div { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #e3e8ee; }
 .details dt { flex: 0 0 120px; color: var(--navy); font-size: 13px; font-weight: 700; }
 .details dd { margin: 0; font-size: 15px; white-space: pre-line; }
+
+.share-hint { margin: 0 0 8px; color: var(--text-secondary); font-size: 14px; }
+.share-row { display: flex; gap: 8px; }
+.share-row .save-button { flex: none; padding: 0 16px; }
+
+.share-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.follow-countdown { margin: 0 0 16px; font-size: 18px; color: var(--navy); }
+.follow-button { width: 100%; }

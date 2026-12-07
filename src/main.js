@@ -11,6 +11,7 @@ import {
   getTimeline,
 } from './missionaries.js';
 import { missions, mtcs, findRegion } from './missions.js';
+import { makeShareLink, readShareLink, clearShareLink } from './share.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#missionary-modal');
@@ -77,9 +78,57 @@ function openModal(id) {
     <ol class="timeline">${steps}</ol>
 
     <h3 class="modal-section">Mission details</h3>
-    <dl class="details">${detailsHtml(missionary)}</dl>`;
+    <dl class="details">${detailsHtml(missionary)}</dl>
+
+    <h3 class="modal-section">Share</h3>
+    <p class="share-hint">Send this link to family and friends so they can follow along too.</p>
+    <div class="share-row">
+      <input class="share-input" id="share-input" value="${makeShareLink(missionary)}" readonly />
+      <button class="save-button" id="copy-link">Copy link</button>
+    </div>`;
 
   document.querySelector('#close-modal').addEventListener('click', () => modal.close());
+  document.querySelector('#copy-link').addEventListener('click', copyShareLink);
+  modal.showModal();
+}
+
+async function copyShareLink() {
+  const input = document.querySelector('#share-input');
+  const button = document.querySelector('#copy-link');
+  try {
+    await navigator.clipboard.writeText(input.value);
+    button.textContent = 'Copied!';
+  } catch {
+    // Some browsers block copying, so select it for them to copy by hand
+    input.select();
+    button.textContent = 'Press Ctrl/Cmd + C';
+  }
+  setTimeout(() => (button.textContent = 'Copy link'), 2000);
+}
+
+// Someone opened a share link: show who it is and let them follow
+function showFollowPrompt(missionary) {
+  const alreadyFollowing = missionaries.some((m) => m.id === missionary.id);
+  const next = getNextMilestone(missionary);
+
+  modal.innerHTML = `
+    <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
+    <p class="modal-mission">${escapeHtml(missionary.mission)}</p>
+    <h2 class="modal-name">${escapeHtml(fullName(missionary))}</h2>
+    <p class="follow-countdown">
+      ${next ? `${daysUntil(next.date)} days until ${next.label}` : 'Home from their mission'}
+    </p>
+    ${alreadyFollowing
+      ? '<p class="share-hint">You\'re already following this missionary.</p>'
+      : '<button class="save-button follow-button" id="follow-button">Follow</button>'}`;
+
+  document.querySelector('#close-modal').addEventListener('click', () => modal.close());
+  document.querySelector('#follow-button')?.addEventListener('click', () => {
+    missionaries.push(missionary);
+    saveMissionaries(missionaries);
+    modal.close();
+    showHome();
+  });
   modal.showModal();
 }
 
@@ -216,3 +265,9 @@ function escapeHtml(text) {
 }
 
 showHome();
+
+const shared = readShareLink();
+if (shared) {
+  clearShareLink();
+  showFollowPrompt(shared);
+}
