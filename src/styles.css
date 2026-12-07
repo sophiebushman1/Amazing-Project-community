@@ -46,6 +46,7 @@ main {
 }
 
 .card {
+  position: relative;
   flex: 1 1 280px;
   min-width: 260px;
   height: 190px;
@@ -86,6 +87,22 @@ main {
 }
 
 article.card { cursor: pointer; }
+
+/* Photo fills the card, with a dark fade at the bottom so the white text stays readable */
+.card.has-photo {
+  background-size: cover;
+  background-position: center;
+}
+
+.card.has-photo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(to top, rgba(10, 50, 85, 0.75), rgba(10, 50, 85, 0.05) 70%);
+}
+
+.card.has-photo > * { position: relative; }
 article.card:hover { opacity: 0.92; }
 
 .add-card {
@@ -326,3 +343,30 @@ dialog::backdrop { background: rgba(10, 50, 85, 0.45); }
 .step.small p { font-size: 13px; }
 .step.next .dot { background: var(--light-blue); border-color: var(--navy); }
 .step.next h4 { font-weight: 700; }
+
+.optional { color: var(--text-secondary); font-weight: 400; }
+
+/* Same height as the home cards, so you see how it'll be cropped */
+.photo-preview {
+  height: 190px;
+  border: 1px dashed #aeb9c4;
+  border-radius: 12px;
+  background: #f4f6f8 center / cover no-repeat;
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.photo-button {
+  min-height: 46px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--navy);
+  border-radius: 9px;
+  background: white;
+  color: var(--navy);
+  font-size: 14px;
+  cursor: pointer;
+}

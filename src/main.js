@@ -12,6 +12,7 @@ import {
 } from './missionaries.js';
 import { missions, mtcs, findRegion } from './missions.js';
 import { makeShareLink, readShareLink, clearShareLink } from './share.js';
+import { resizePhoto } from './photo.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#missionary-modal');
@@ -19,7 +20,9 @@ let missionaries = loadMissionaries();
 
 function showHome() {
   const cards = missionaries.map((m) => `
-      <article class="card" data-id="${m.id}" tabindex="0" title="Home ${formatDate(getReturnDate(m))}">
+      <article class="card${m.photo ? ' has-photo' : ''}" data-id="${m.id}" tabindex="0"
+        title="Home ${formatDate(getReturnDate(m))}"
+        ${m.photo ? `style="background-image: url('${m.photo}')"` : ''}>
         <p class="card-mission">${escapeHtml(m.mission)}</p>
         <h2 class="card-name">${escapeHtml(shortName(m))}</h2>
         <div class="countdown" data-id="${m.id}">${countdownHtml(m)}</div>
@@ -195,6 +198,14 @@ function showAddForm() {
         </div>
       </fieldset>
 
+      <div class="field">Photo <span class="optional">(optional)</span>
+        <div class="photo-preview" id="photo-preview">No photo yet</div>
+        <label class="photo-button">
+          Choose a photo
+          <input type="file" id="photo-input" accept="image/*" hidden />
+        </label>
+      </div>
+
       <h3 class="form-section">Mission details <span>(optional)</span></h3>
 
       <div class="field-row">
@@ -230,11 +241,35 @@ function showAddForm() {
     }
   });
 
+  let photo = null;
+  const photoPreview = document.querySelector('#photo-preview');
+
+  document.querySelector('#photo-input').addEventListener('change', async (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    try {
+      photo = await resizePhoto(file);
+      photoPreview.textContent = '';
+      photoPreview.style.backgroundImage = `url('${photo}')`;
+    } catch {
+      photoPreview.textContent = "That photo didn't work, try another one";
+    }
+  });
+
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    missionaries.push({ id: crypto.randomUUID(), ...data, months: Number(data.months) });
-    saveMissionaries(missionaries);
+    const missionary = { id: crypto.randomUUID(), ...data, months: Number(data.months) };
+    if (photo) missionary.photo = photo;
+
+    try {
+      saveMissionaries([...missionaries, missionary]);
+    } catch {
+      // Browser storage is full (usually too many photos)
+      preview.textContent = "Couldn't save. Try without a photo.";
+      return;
+    }
+    missionaries.push(missionary);
     showHome();
   });
 
