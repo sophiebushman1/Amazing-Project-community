@@ -318,3 +318,11 @@ dialog::backdrop { background: rgba(10, 50, 85, 0.45); }
 
 .follow-countdown { margin: 0 0 16px; font-size: 18px; color: var(--navy); }
 .follow-button { width: 100%; }
+
+/* Fun milestones are smaller so the big steps still stand out */
+.step.small { padding-bottom: 12px; }
+.step.small .dot { width: 10px; height: 10px; margin: 4px 3px 0; }
+.step.small h4 { font-size: 14px; font-weight: 400; }
+.step.small p { font-size: 13px; }
+.step.next .dot { background: var(--light-blue); border-color: var(--navy); }
+.step.next h4 { font-weight: 700; }

@@ -56,7 +56,7 @@ function openModal(id) {
   const progress = getProgress(missionary);
   const next = getNextMilestone(missionary);
   const steps = getTimeline(missionary).map((step) => `
-      <li class="step ${step.state}">
+      <li class="step ${step.state}${step.small ? ' small' : ''}">
         <span class="dot"></span>
         <div>
           <h4>${step.title}</h4>
