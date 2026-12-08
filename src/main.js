@@ -13,6 +13,8 @@ import {
 import { missions, mtcs, findRegion } from './missions.js';
 import { makeShareLink, readShareLink, clearShareLink } from './share.js';
 import { resizePhoto } from './photo.js';
+import { getPackingList, isAllPacked } from './packing.js';
+import { confetti } from './confetti.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#missionary-modal');
@@ -58,6 +60,8 @@ function openModal(id) {
 
   const progress = getProgress(missionary);
   const next = getNextMilestone(missionary);
+  // Packing list only matters before they report to the MTC
+  const stillHome = next?.label === 'the MTC';
   const steps = getTimeline(missionary).map((step) => `
       <li class="step ${step.state}${step.small ? ' small' : ''}">
         <span class="dot"></span>
@@ -72,6 +76,7 @@ function openModal(id) {
     <p class="modal-mission">${escapeHtml(missionary.mission)}</p>
     <h2 class="modal-name">${escapeHtml(fullName(missionary))}</h2>
     <button class="edit-button" id="edit-button">Edit</button>
+    ${stillHome ? `<button class="edit-button" id="packing-button">Packing list${packingSummary(missionary)}</button>` : ''}
 
     <div class="progress">
       <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
@@ -97,7 +102,81 @@ function openModal(id) {
     modal.close();
     showAddForm(missionary);
   });
-  modal.showModal();
+  document.querySelector('#packing-button')?.addEventListener('click', () => showPackingList(missionary));
+  if (!modal.open) modal.showModal();
+}
+
+function packingSummary(missionary) {
+  if (!missionary.packing) return '';
+  const packed = missionary.packing.filter((item) => item.packed).length;
+  return ` · ${packed}/${missionary.packing.length}`;
+}
+
+// Swaps the modal over to the packing list, with a back button to the timeline
+function showPackingList(missionary) {
+  const list = getPackingList(missionary);
+  const packed = list.filter((item) => item.packed).length;
+  const percent = list.length ? Math.round((packed / list.length) * 100) : 0;
+
+  modal.innerHTML = `
+    <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
+    <button class="edit-button" id="packing-back">&larr; Back</button>
+    <h2 class="modal-name">Packing list</h2>
+
+    <div class="progress">
+      <div class="progress-bar"><div class="progress-fill" style="width: ${percent}%"></div></div>
+      <p>${isAllPacked(list) ? 'All packed! 🎉' : `${packed} of ${list.length} packed`}</p>
+    </div>
+
+    <ul class="packing-list">
+      ${list.map((item) => `
+        <li class="${item.packed ? 'packed' : ''}">
+          <label>
+            <input type="checkbox" data-id="${item.id}" ${item.packed ? 'checked' : ''} />
+            <span>${escapeHtml(item.text)}</span>
+          </label>
+          <button class="remove-item" data-id="${item.id}" aria-label="Remove ${escapeHtml(item.text)}">&times;</button>
+        </li>`).join('')}
+    </ul>
+
+    <form class="share-row" id="add-item-form">
+      <input class="share-input" name="item" placeholder="Add something else" required />
+      <button class="save-button">Add</button>
+    </form>`;
+
+  // Save, then redraw the list
+  function update() {
+    saveMissionaries(missionaries);
+    showPackingList(missionary);
+  }
+
+  modal.querySelectorAll('.packing-list input').forEach((box) => {
+    box.addEventListener('change', () => {
+      const wasAllPacked = isAllPacked(list);
+      list.find((item) => item.id === box.dataset.id).packed = box.checked;
+      update();
+      if (!wasAllPacked && isAllPacked(list)) confetti();
+    });
+  });
+
+  modal.querySelectorAll('.remove-item').forEach((button) => {
+    button.addEventListener('click', () => {
+      missionary.packing = list.filter((item) => item.id !== button.dataset.id);
+      update();
+    });
+  });
+
+  document.querySelector('#add-item-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const text = event.target.elements.item.value.trim();
+    if (!text) return;
+    list.push({ id: crypto.randomUUID(), text, packed: false });
+    update();
+    document.querySelector('#add-item-form input').focus();
+  });
+
+  document.querySelector('#close-modal').addEventListener('click', () => modal.close());
+  document.querySelector('#packing-back').addEventListener('click', () => openModal(missionary.id));
 }
 
 async function copyShareLink() {
@@ -292,6 +371,7 @@ function showAddForm(existing = null) {
     const data = Object.fromEntries(new FormData(form));
     const missionary = { id: existing?.id || crypto.randomUUID(), ...data, months: Number(data.months) };
     if (photo) missionary.photo = photo;
+    if (existing?.packing) missionary.packing = existing.packing; // keep their checklist when editing
 
     // Swap the old version out when editing, otherwise add to the end
     const updated = existing

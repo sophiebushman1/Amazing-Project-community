@@ -457,3 +457,47 @@ button:active { opacity: 0.8; }
 @media (prefers-reduced-motion: reduce) {
   dialog { animation: none; }
 }
+
+/* Packing list */
+
+#packing-button { margin-left: 6px; }
+
+.packing-list { list-style: none; margin: 1rem 0; padding: 0; }
+
+.packing-list li {
+  display: flex;
+  align-items: center;
+  border-top: 1px solid #e3e8ee;
+}
+
+.packing-list label {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.packing-list input { width: 20px; height: 20px; accent-color: var(--navy); }
+.packing-list li.packed span { color: #8a96a3; text-decoration: line-through; }
+
+.remove-item {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  color: #8a96a3;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 10;
+}
