@@ -359,3 +359,8 @@ if (shared) {
   clearShareLink();
   showFollowPrompt(shared);
 }
+
+// Offline support, only on the real site (it gets in the way while developing)
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`);
+}
