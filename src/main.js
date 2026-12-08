@@ -15,6 +15,7 @@ import { makeShareLink, readShareLink, clearShareLink } from './share.js';
 import { resizePhoto } from './photo.js';
 import { getPackingList, isAllPacked } from './packing.js';
 import { confetti } from './confetti.js';
+import { findMissionPlace, mapEmbedUrl, googleMapsUrl } from './map.js';
 
 const app = document.querySelector('#app');
 const modal = document.querySelector('#missionary-modal');
@@ -76,7 +77,9 @@ function openModal(id) {
     <p class="modal-mission">${escapeHtml(missionary.mission)}</p>
     <h2 class="modal-name">${escapeHtml(fullName(missionary))}</h2>
     <button class="edit-button" id="edit-button">Edit</button>
-    ${stillHome ? `<button class="edit-button" id="packing-button">Packing list${packingSummary(missionary)}</button>` : ''}
+    ${stillHome
+      ? `<button class="edit-button extra-button" id="packing-button">Packing list${packingSummary(missionary)}</button>`
+      : '<button class="edit-button extra-button" id="map-button">Mission map</button>'}
 
     <div class="progress">
       <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
@@ -103,7 +106,48 @@ function openModal(id) {
     showAddForm(missionary);
   });
   document.querySelector('#packing-button')?.addEventListener('click', () => showPackingList(missionary));
+  document.querySelector('#map-button')?.addEventListener('click', () => showMissionMap(missionary));
   if (!modal.open) modal.showModal();
+}
+
+// Swaps the modal over to a map of where they're serving
+async function showMissionMap(missionary) {
+  modal.innerHTML = `
+    <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
+    <button class="edit-button" id="map-back">&larr; Back</button>
+    <p class="modal-mission">${escapeHtml(fullName(missionary))}</p>
+    <h2 class="modal-name">${escapeHtml(missionary.mission)}</h2>
+    <div class="map-box" id="map-box"><p>Finding the mission on the map…</p></div>`;
+
+  document.querySelector('#close-modal').addEventListener('click', () => modal.close());
+  document.querySelector('#map-back').addEventListener('click', () => openModal(missionary.id));
+
+  // Look it up once and save it (looked up again if the mission name changes)
+  if (missionary.mapPlace?.mission !== missionary.mission) {
+    try {
+      const place = await findMissionPlace(missionary.mission);
+      missionary.mapPlace = place ? { ...place, mission: missionary.mission } : null;
+      if (place) saveMissionaries(missionaries);
+    } catch {
+      missionary.mapPlace = null;
+    }
+  }
+
+  const mapBox = document.querySelector('#map-box');
+  if (!mapBox) return; // they closed or left the map while it was loading
+
+  const place = missionary.mapPlace;
+  if (!place) {
+    mapBox.innerHTML = "<p>Couldn't find this mission on the map. Check your internet, or the mission name under Edit.</p>";
+    return;
+  }
+
+  mapBox.outerHTML = `
+    <iframe class="map-frame" src="${mapEmbedUrl(place)}" title="Map of the ${escapeHtml(missionary.mission)}" loading="lazy"></iframe>
+    <p class="map-note">
+      Shows the area the mission is named after, not its exact borders.
+      <a href="${googleMapsUrl(place)}" target="_blank" rel="noopener">Open in Google Maps</a>
+    </p>`;
 }
 
 function packingSummary(missionary) {

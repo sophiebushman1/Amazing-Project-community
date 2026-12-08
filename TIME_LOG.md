@@ -14,6 +14,7 @@
 | 2026-12-07 | `7f66f81` | mobile polish                                 | 2 h    | 15.5 h |
 | 2026-12-07 | `391e84d` | add to home screen: icon, manifest, offline   | 1 h    | 16.5 h |
 | 2026-12-07 | `5d45aac` | move hosting from github pages to vercel      | 0.5 h  | 17 h   |
-| 2026-12-07 |           | packing list before the mtc + confetti        | 2 h    | 19 h   |
+| 2026-12-07 | `cadd27b` | packing list before the mtc + confetti        | 2 h    | 19 h   |
+| 2026-12-07 |           | mission map after the mtc                     | 1.5 h  | 20.5 h |
 
-**Total:** 19 hours (goal: 20)
+**Total:** 20.5 hours (goal: 20)
