@@ -4,7 +4,7 @@ Follow a missionary's countdown, mission timeline and mission details, all in on
 
 Community project for my Amazing Project assignment.
 
-**Try it:** https://sophiebushman1.github.io/Amazing-Project-community/
+**Try it:** https://amazing-project-community.vercel.app/
 
 ## Demo
 

@@ -12,6 +12,7 @@
 | 2026-12-07 | `03535ee` | missionary photo on the card                  | 1.5 h  | 12.5 h |
 | 2026-12-07 | `8644080` | edit + delete a missionary                    | 1 h    | 13.5 h |
 | 2026-12-07 | `7f66f81` | mobile polish                                 | 2 h    | 15.5 h |
-| 2026-12-07 |           | add to home screen: icon, manifest, offline   | 1 h    | 16.5 h |
+| 2026-12-07 | `391e84d` | add to home screen: icon, manifest, offline   | 1 h    | 16.5 h |
+| 2026-12-07 |           | move hosting from github pages to vercel      | 0.5 h  | 17 h   |
 
-**Total:** 16.5 hours (goal: 20)
+**Total:** 17 hours (goal: 20)

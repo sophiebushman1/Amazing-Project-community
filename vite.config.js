@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-// GitHub Pages serves the site from /Amazing-Project-community/
+// Hosted on Vercel at the root of the domain
 export default defineConfig({
-  base: '/Amazing-Project-community/',
+  base: '/',
 });
