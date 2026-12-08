@@ -42,7 +42,7 @@ function showHome() {
       </button>
     </div>`;
 
-  document.querySelector('#add-button').addEventListener('click', showAddForm);
+  document.querySelector('#add-button').addEventListener('click', () => showAddForm());
 
   document.querySelectorAll('article.card').forEach((card) => {
     card.addEventListener('click', () => openModal(card.dataset.id));
@@ -71,6 +71,7 @@ function openModal(id) {
     <button class="close-button" id="close-modal" aria-label="Close">&times;</button>
     <p class="modal-mission">${escapeHtml(missionary.mission)}</p>
     <h2 class="modal-name">${escapeHtml(fullName(missionary))}</h2>
+    <button class="edit-button" id="edit-button">Edit</button>
 
     <div class="progress">
       <div class="progress-bar"><div class="progress-fill" style="width: ${progress}%"></div></div>
@@ -92,6 +93,10 @@ function openModal(id) {
 
   document.querySelector('#close-modal').addEventListener('click', () => modal.close());
   document.querySelector('#copy-link').addEventListener('click', copyShareLink);
+  document.querySelector('#edit-button').addEventListener('click', () => {
+    modal.close();
+    showAddForm(missionary);
+  });
   modal.showModal();
 }
 
@@ -156,10 +161,11 @@ modal.addEventListener('click', (event) => {
   if (event.target === modal) modal.close();
 });
 
-function showAddForm() {
+// Used for adding someone new, or editing when a missionary is passed in
+function showAddForm(existing = null) {
   app.innerHTML = `
     <button class="back-button" id="back-button">Back</button>
-    <h2 class="page-title">Add a missionary</h2>
+    <h2 class="page-title">${existing ? 'Edit missionary' : 'Add a missionary'}</h2>
 
     <form class="form-card" id="add-form">
       <fieldset class="field">
@@ -200,10 +206,13 @@ function showAddForm() {
 
       <div class="field">Photo <span class="optional">(optional)</span>
         <div class="photo-preview" id="photo-preview">No photo yet</div>
-        <label class="photo-button">
-          Choose a photo
-          <input type="file" id="photo-input" accept="image/*" hidden />
-        </label>
+        <div class="photo-actions">
+          <label class="photo-button">
+            Choose a photo
+            <input type="file" id="photo-input" accept="image/*" hidden />
+          </label>
+          <button type="button" class="photo-button remove-photo" id="remove-photo" hidden>Remove</button>
+        </div>
       </div>
 
       <h3 class="form-section">Mission details <span>(optional)</span></h3>
@@ -226,7 +235,8 @@ function showAddForm() {
 
       <p class="return-preview" id="return-preview">Pick a date and length to see when they come home.</p>
 
-      <button type="submit" class="save-button">Save missionary</button>
+      <button type="submit" class="save-button">${existing ? 'Save changes' : 'Save missionary'}</button>
+      ${existing ? '<button type="button" class="delete-button" id="delete-button">Delete missionary</button>' : ''}
     </form>`;
 
   const form = document.querySelector('#add-form');
@@ -241,16 +251,37 @@ function showAddForm() {
     }
   });
 
-  let photo = null;
+  let photo = existing?.photo || null;
   const photoPreview = document.querySelector('#photo-preview');
+  const removePhotoButton = document.querySelector('#remove-photo');
+
+  function showPhoto() {
+    photoPreview.textContent = photo ? '' : 'No photo yet';
+    photoPreview.style.backgroundImage = photo ? `url('${photo}')` : '';
+    removePhotoButton.hidden = !photo;
+  }
+
+  removePhotoButton.addEventListener('click', () => {
+    photo = null;
+    showPhoto();
+  });
+
+  // Editing: fill the form in with what we already have
+  if (existing) {
+    ['title', 'firstName', 'lastName', 'mission', 'mtcDate', 'language', 'mtc', 'address'].forEach((field) => {
+      form.elements[field].value = existing[field] || '';
+    });
+    form.elements.months.value = String(existing.months);
+    form.dispatchEvent(new Event('input'));
+    showPhoto();
+  }
 
   document.querySelector('#photo-input').addEventListener('change', async (event) => {
     const file = event.target.files[0];
     if (!file) return;
     try {
       photo = await resizePhoto(file);
-      photoPreview.textContent = '';
-      photoPreview.style.backgroundImage = `url('${photo}')`;
+      showPhoto();
     } catch {
       photoPreview.textContent = "That photo didn't work, try another one";
     }
@@ -259,17 +290,39 @@ function showAddForm() {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(form));
-    const missionary = { id: crypto.randomUUID(), ...data, months: Number(data.months) };
+    const missionary = { id: existing?.id || crypto.randomUUID(), ...data, months: Number(data.months) };
     if (photo) missionary.photo = photo;
 
+    // Swap the old version out when editing, otherwise add to the end
+    const updated = existing
+      ? missionaries.map((m) => (m.id === existing.id ? missionary : m))
+      : [...missionaries, missionary];
+
     try {
-      saveMissionaries([...missionaries, missionary]);
+      saveMissionaries(updated);
     } catch {
       // Browser storage is full (usually too many photos)
       preview.textContent = "Couldn't save. Try without a photo.";
       return;
     }
-    missionaries.push(missionary);
+    missionaries = updated;
+    showHome();
+  });
+
+  // Tap once to arm it, tap again to really delete
+  const deleteButton = document.querySelector('#delete-button');
+  deleteButton?.addEventListener('click', () => {
+    if (!deleteButton.classList.contains('armed')) {
+      deleteButton.classList.add('armed');
+      deleteButton.textContent = 'Tap again to delete';
+      setTimeout(() => {
+        deleteButton.classList.remove('armed');
+        deleteButton.textContent = 'Delete missionary';
+      }, 3000);
+      return;
+    }
+    missionaries = missionaries.filter((m) => m.id !== existing.id);
+    saveMissionaries(missionaries);
     showHome();
   });
 
