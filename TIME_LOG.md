@@ -10,6 +10,7 @@
 | 2026-12-04 | `cc20186` | share link + follow                           | 2 h    | 9.5 h  |
 | 2026-12-07 | `e7e03bb` | fun milestones: halfway, 100 days, calls home | 1.5 h  | 11 h   |
 | 2026-12-07 | `03535ee` | missionary photo on the card                  | 1.5 h  | 12.5 h |
-| 2026-12-07 |           | edit + delete a missionary                    | 1 h    | 13.5 h |
+| 2026-12-07 | `8644080` | edit + delete a missionary                    | 1 h    | 13.5 h |
+| 2026-12-07 |           | mobile polish                                 | 2 h    | 15.5 h |
 
-**Total:** 13.5 hours (goal: 20)
+**Total:** 15.5 hours (goal: 20)

@@ -10,6 +10,7 @@
 
 body {
   margin: 0;
+  -webkit-tap-highlight-color: transparent;
   font-family: 'Scope One', Georgia, serif;
   background: var(--surface);
   color: var(--text);
@@ -103,7 +104,9 @@ article.card { cursor: pointer; }
 }
 
 .card.has-photo > * { position: relative; }
-article.card:hover { opacity: 0.92; }
+@media (hover: hover) {
+  article.card:hover { opacity: 0.92; }
+}
 
 .add-card {
   align-items: center;
@@ -118,7 +121,9 @@ article.card:hover { opacity: 0.92; }
   cursor: pointer;
 }
 
-.add-card:hover { opacity: 0.88; }
+@media (hover: hover) {
+  .add-card:hover { opacity: 0.88; }
+}
 
 .plus {
   width: 56px;
@@ -399,3 +404,56 @@ dialog::backdrop { background: rgba(10, 50, 85, 0.45); }
 }
 
 .delete-button.armed { background: #a12626; color: white; }
+
+/* Phones */
+
+/* Little press feedback since phones don't have hover */
+article.card:active,
+.add-card:active,
+button:active { opacity: 0.8; }
+
+@media (max-width: 600px) {
+  .brand { padding: 1.5rem 1rem 1rem; padding-top: max(1.5rem, env(safe-area-inset-top)); }
+  .brand h1 { font-size: 1.7rem; }
+
+  main { padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
+
+  /* One card per row, using the full width */
+  .card { min-width: 0; flex-basis: 100%; }
+
+  /* iOS zooms in on inputs smaller than 16px, so bump them up */
+  .field input:not([type='radio']),
+  .field textarea,
+  .share-input { font-size: 16px; }
+
+  .pills label { padding: 12px 8px; }
+
+  .form-card { padding: 14px; border-radius: 14px; }
+
+  /* Modal slides up from the bottom like a sheet */
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 88vh;
+    margin: auto 0 0;
+    border-radius: 20px 20px 0 0;
+    padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+    animation: slide-up 0.25s ease-out;
+  }
+
+  .close-button { width: 44px; height: 44px; }
+
+  .share-row { flex-direction: column; }
+
+  .details div { flex-direction: column; gap: 2px; }
+  .details dt { flex: none; }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog { animation: none; }
+}
