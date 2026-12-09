@@ -8,8 +8,9 @@ Community project for my Amazing Project assignment.
 
 ## Demo
 
-<!-- TODO: replace VIDEO_ID once the video is up -->
-[![Demo video](https://img.youtube.com/vi/VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=VIDEO_ID)
+[![Demo video](https://cdn.loom.com/sessions/thumbnails/7103ddc07ff6488fbd1fe7179c1922f4-with-play.gif)](https://www.loom.com/share/7103ddc07ff6488fbd1fe7179c1922f4)
+
+[Watch the demo on Loom](https://www.loom.com/share/7103ddc07ff6488fbd1fe7179c1922f4)
 
 ## Why I made this
 
